@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Zap, RefreshCw, Trophy, Users, Crown, Clock, AlertCircle } from "lucide-react";
@@ -13,7 +13,18 @@ import confetti from "canvas-confetti";
 
 type LocalGameState = "menu" | "waiting" | "countdown" | "ready" | "signal" | "result" | "early";
 
+// Wrapper component with Suspense boundary
 export default function ReactionDuel() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">
+      <div className="w-16 h-16 border-4 border-white/10 border-t-neon-green rounded-full animate-spin" />
+    </div>}>
+      <ReactionDuelContent />
+    </Suspense>
+  );
+}
+
+function ReactionDuelContent() {
   const searchParams = useSearchParams();
   const multiplayer = useMultiplayer();
   const [localState, setLocalState] = useState<LocalGameState>("menu");
@@ -184,7 +195,9 @@ export default function ReactionDuel() {
     setMode("multiplayer");
     
     // Check if we came from a join link (has code param)
-    const code = searchParams.get("code");
+    // Use window.location to get code if searchParams not available
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const code = urlParams?.get("code") ?? searchParams.get("code");
     if (code) {
       multiplayer.joinRoom(tempName, code);
     } else {
