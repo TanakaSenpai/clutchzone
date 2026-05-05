@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: clutchzone-socket
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start:socket
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: CORS_ORIGIN
+        value: "*"
+    healthCheckPath: /health
